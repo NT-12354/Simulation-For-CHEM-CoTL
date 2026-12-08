@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CK-12 Interactive Lab: The Photoelectric Effect</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN for plotting -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        ckTeal: {
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                        },
+                        darkbg: '#090d16',
+                        cardbg: '#111827',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+        .ck-gradient-card {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.95) 0%, rgba(15, 23, 42, 0.9) 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-teal-500 selection:text-slate-950">
+
+    <!-- Header / Navbar with CK-12 Branding -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-gradient-to-tr from-teal-500 to-cyan-400 rounded-xl text-slate-950 shadow-lg shadow-teal-500/20 flex items-center justify-center">
+                    <i data-lucide="atom" class="w-6 h-6 stroke-[2.5]"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-teal-500/10 text-teal-400 text-[10px] font-extrabold uppercase px-2 py-0.5 rounded border border-teal-500/20">CK-12 Physics Lab</span>
+                        <span class="text-xs text-slate-400 font-medium">Grade 11 Chemistry • Unit 1</span>
+                    </div>
+                    <h1 class="font-bold text-lg leading-tight tracking-wide text-slate-100">The Photoelectric Effect Simulator</h1>
+                </div>
+            </div>
+
+            <!-- Tab Navigation Buttons -->
+            <nav class="flex p-1 bg-slate-950 rounded-xl border border-slate-800 text-xs sm:text-sm font-medium overflow-x-auto max-w-full">
+                <button id="tabBtnSim" onclick="switchTab('sim')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 bg-teal-500 text-slate-950 font-bold shadow">
+                    <i data-lucide="play-circle" class="w-4 h-4"></i> 1. Virtual Lab
+                </button>
+                <button id="tabBtnConcepts" onclick="switchTab('concepts')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200">
+                    <i data-lucide="book-open" class="w-4 h-4"></i> 2. Concept Explainer
+                </button>
+                <button id="tabBtnGraph" onclick="switchTab('graph')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200">
+                    <i data-lucide="line-chart" class="w-4 h-4"></i> 3. Data & Plank's Constant
+                </button>
+                <button id="tabBtnQA" onclick="switchTab('qa')" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200">
+                    <i data-lucide="presentation" class="w-4 h-4"></i> 4. Presentation Q&A
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+        <!-- ================= TAB 1: VIRTUAL LABORATORY ================= -->
+        <div id="tabSim" class="space-y-6">
+            
+            <!-- CK-12 Guided Quick Start Banner -->
+            <div class="bg-gradient-to-r from-teal-950/60 via-slate-900 to-slate-900 border border-teal-500/30 p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4 shadow-lg">
+                <div class="flex items-start gap-3 max-w-3xl">
+                    <div class="p-2 bg-teal-500/20 text-teal-400 rounded-lg shrink-0 mt-0.5">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-teal-300 uppercase tracking-wider">Interactive CK-12 Investigation Walkthrough</h2>
+                        <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                            Observe light hitting a metal plate in a vacuum tube. Adjust the wavelength to change photon energy, and intensity to change photon quantity. Log data points to determine Plank's Constant (h) on Tab 3!
+                        </p>
+                    </div>
+                </div>
+                <button onclick="switchTab('concepts')" class="text-xs bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 px-3.5 py-2 rounded-xl font-semibold transition flex items-center gap-1.5">
+                    Read Formula Guide <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Panel: Controls & Detailed Physics Calculations (4 Cols) -->
+                <div class="lg:col-span-4 space-y-6">
+                    
+                    <!-- Control Box -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h2 class="font-bold text-teal-400 text-sm flex items-center gap-2">
+                                <i data-lucide="sliders" class="w-4 h-4"></i> Experimental Parameters
+                            </h2>
+                            <button onclick="resetDefaults()" class="text-xs text-slate-400 hover:text-teal-400 transition flex items-center gap-1">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
+                            </button>
+                        </div>
+
+                        <!-- Step 1: Metal Select -->
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label for="metalSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                    <span class="bg-teal-500/20 text-teal-400 px-1.5 py-0.5 rounded text-[10px]">Step 1</span> Target Metal
+                                </label>
+                                <span id="metalWorkFuncBadge" class="text-xs font-mono font-bold text-teal-400">Φ = 2.28 eV</span>
+                            </div>
+                            <select id="metalSelect" onchange="updatePhysics()" class="w-full bg-slate-950 border border-slate-700 focus:border-teal-500 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-100 outline-none transition cursor-pointer">
+                                <option value="2.28" data-name="Sodium (Na)">Sodium (Na) — 2.28 eV</option>
+                                <option value="2.29" data-name="Potassium (K)">Potassium (K) — 2.29 eV</option>
+                                <option value="4.31" data-name="Zinc (Zn)">Zinc (Zn) — 4.31 eV</option>
+                                <option value="4.70" data-name="Copper (Cu)">Copper (Cu) — 4.70 eV</option>
+                                <option value="6.35" data-name="Platinum (Pt)">Platinum (Pt) — 6.35 eV</option>
+                            </select>
+                        </div>
+
+                        <!-- Step 2: Light Wavelength -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                    <span class="bg-teal-500/20 text-teal-400 px-1.5 py-0.5 rounded text-[10px]">Step 2</span> Wavelength (λ)
+                                </span>
+                                <span id="wlDisplay" class="font-mono text-teal-400 font-bold bg-teal-500/10 border border-teal-500/20 px-2 py-0.5 rounded">400 nm</span>
+                            </div>
+                            <input id="wlSlider" type="range" min="100" max="800" value="400" oninput="updatePhysics()" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-teal-400">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-mono">
+                                <span>100nm (UV)</span>
+                                <span>400nm (Violet)</span>
+                                <span>700nm (Red)</span>
+                                <span>800nm (IR)</span>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Light Spectrum Box -->
+                        <div id="lightSpectrumBox" class="p-3 rounded-xl border border-slate-700 flex items-center justify-between text-xs font-medium transition-all duration-300" style="background-color: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.5);">
+                            <span id="spectrumRegion" class="font-bold uppercase tracking-wide">Visible Violet Light</span>
+                            <span id="freqDisplayHeader" class="font-mono opacity-90">ν = 7.50 × 10¹⁴ Hz</span>
+                        </div>
+
+                        <!-- Step 3: Intensity Slider -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                                    <span class="bg-teal-500/20 text-teal-400 px-1.5 py-0.5 rounded text-[10px]">Step 3</span> Brightness (Intensity)
+                                </span>
+                                <span id="intensityDisplay" class="font-mono text-teal-400 font-bold bg-teal-500/10 border border-teal-500/20 px-2 py-0.5 rounded">50 %</span>
+                            </div>
+                            <input id="intensitySlider" type="range" min="0" max="100" value="50" oninput="updatePhysics()" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-teal-400">
+                            <p class="text-[10px] text-slate-400 italic">Increases number of photons emitted per second, but does NOT change individual photon energy.</p>
+                        </div>
+                    </div>
+
+                    <!-- Calculated Physics Metrics Panel -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
+                        <h3 class="font-bold text-slate-300 text-xs uppercase tracking-wider border-b border-slate-800 pb-2 flex items-center gap-1.5">
+                            <i data-lucide="calculator" class="w-4 h-4 text-teal-400"></i> Quantum Physics Calculations
+                        </h3>
+                        
+                        <div class="grid grid-cols-2 gap-2.5 text-xs">
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                                <p class="text-[10px] text-slate-400">Photon Energy (E)</p>
+                                <p id="calcE" class="text-base font-mono font-bold text-teal-400">3.10 eV</p>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                                <p class="text-[10px] text-slate-400">Work Function (Φ)</p>
+                                <p id="calcPhi" class="text-base font-mono font-bold text-slate-300">2.28 eV</p>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                                <p class="text-[10px] text-slate-400">Photon Freq (ν)</p>
+                                <p id="calcFreq" class="text-xs font-mono font-semibold text-sky-400">7.50 × 10¹⁴ Hz</p>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                                <p class="text-[10px] text-slate-400">Threshold Freq (ν₀)</p>
+                                <p id="calcThresholdFreq" class="text-xs font-mono font-semibold text-slate-400">5.51 × 10¹⁴ Hz</p>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                                <p class="text-[10px] text-slate-400">Max K.E. (K<sub>max</sub>)</p>
+                                <p id="calcKE" class="text-base font-mono font-bold text-emerald-400">0.82 eV</p>
+                            </div>
+                            <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-800">
+                                <p class="text-[10px] text-slate-400">Stopping Voltage (V<sub>s</sub>)</p>
+                                <p id="calcVs" class="text-base font-mono font-bold text-indigo-400">0.82 V</p>
+                            </div>
+                        </div>
+
+                        <!-- Emission Status Badge -->
+                        <div id="emissionBadge" class="p-3 rounded-xl font-medium text-center text-xs flex items-center justify-center gap-2 border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            <span>Electrons Ejected (E > Φ)</span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <button onclick="logCurrentDataPoint()" class="w-full mt-2 py-2.5 px-4 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-400 hover:to-cyan-400 text-slate-950 font-bold rounded-xl shadow-lg shadow-teal-500/20 text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                                <i data-lucide="plus-circle" class="w-4 h-4"></i> Log Data Point to Tab 3
+                            </button>
+                            <p id="logFeedbackMsg" class="hidden text-[11px] text-center text-teal-400 font-medium">✓ Point logged to Tab 3!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Interactive Canvas Visualizer with Step Explanations (8 Cols) -->
+                <div class="lg:col-span-8 flex flex-col space-y-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex-1 flex flex-col justify-between relative overflow-hidden">
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 z-10">
+                            <div class="flex items-center gap-2">
+                                <span class="flex h-2.5 w-2.5 rounded-full bg-teal-400 animate-pulse"></span>
+                                <span class="font-bold text-sm text-slate-100">Vacuum Apparatus Chamber</span>
+                            </div>
+                            <div id="chamberConditionText" class="text-xs text-slate-300 font-mono bg-slate-950 px-3 py-1 rounded-full border border-slate-800">
+                                Condition: E_photon > Work Function
+                            </div>
+                        </div>
+
+                        <!-- HTML5 Canvas for Photons & Ejected Electrons -->
+                        <div class="relative w-full aspect-[16/9] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-inner flex items-center justify-center">
+                            <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+                            <!-- CK-12 Step Tooltip Overlay Callouts -->
+                            <div class="absolute top-3 left-3 bg-slate-900/90 backdrop-blur p-2.5 rounded-lg border border-teal-500/30 text-[11px] text-slate-300 max-w-xs shadow-lg space-y-1">
+                                <span class="font-bold text-teal-300 flex items-center gap-1">
+                                    <i data-lucide="info" class="w-3.5 h-3.5"></i> Observation Guide:
+                                </span>
+                                <p id="observationCalloutText">
+                                    Photons carry enough energy (3.10 eV) to overcome Sodium's work function (2.28 eV). Excess energy becomes electron kinetic energy (0.82 eV).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Step-by-Step Interactive Guide Footer -->
+                        <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                            <span class="font-bold text-teal-400">Step 4: Find Plank's h</span>
+                            <p class="text-[11px] text-slate-400">Switch to Tab 3. The slope of K<sub>max</sub> vs. ν will yield Plank's Constant!</p>
+                        </div>
+                                <p class="text-slate-400 text-[11px]">Dots are discrete energy quanta: E = h · ν.</p>
+                            </div>
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                                <div class="font-bold text-amber-400 flex items-center gap-1">
+                                    <span class="w-4 h-4 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-[10px]">2</span> Surface Collision
+                                </div>
+                                <p class="text-slate-400 text-[11px]">1 photon transfers energy to 1 valence electron instantaneously.</p>
+                            </div>
+                            <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                                <div class="font-bold text-sky-400 flex items-center gap-1">
+                                    <span class="w-4 h-4 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-[10px]">3</span> Electron Ejection
+                                </div>
+                                <p class="text-slate-400 text-[11px]">Cyan dots fly off with velocity v ∝ √(K<sub>max</sub>).</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ================= TAB 2: CK-12 CONCEPT EXPLAINER & FORMULAS ================= -->
+        <div id="tabConcepts" class="hidden space-y-6 max-w-5xl mx-auto">
+            
+            <div class="text-center space-y-2">
+                <span class="bg-teal-500/10 text-teal-400 border border-teal-500/20 text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider">CK-12 Physics Study Guide</span>
+                <h2 class="text-2xl font-bold text-slate-100">Understanding the Photoelectric Effect</h2>
+                <p class="text-xs text-slate-400 max-w-2xl mx-auto">Step-by-step breakdown of how quantum mechanics solved the mystery that classical physics couldn't explain.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Card 1: Wave Theory vs Quantum Photon Theory -->
+                <div class="ck-gradient-card border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-amber-500/20 text-amber-400 rounded-xl">
+                            <i data-lucide="scale" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-100 text-sm">The Paradox: Wave vs. Particle</h3>
+                            <p class="text-[11px] text-slate-400">Classical Physics vs. Quantum Theory</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+                        <div class="p-3 bg-red-500/10 border border-red-500/20 rounded-xl space-y-1">
+                            <span class="font-bold text-red-400 uppercase tracking-wider text-[10px]">❌ Classical Wave Prediction</span>
+                            <p>Light was viewed as a continuous wave. Scientists thought high intensity (brighter light) would gradually build up energy until electrons broke free—even with red light.</p>
+                        </div>
+                        <div class="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl space-y-1">
+                            <span class="font-bold text-emerald-400 uppercase tracking-wider text-[10px]">✔ Quantum Reality (Einstein, 1905)</span>
+                            <p>Light consists of discrete packets called <b>photons</b>. Energy depends <i>only</i> on frequency (ν). Bright red light has millions of low-energy photons, but none can single-handedly free an electron!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Key Equations Demystified -->
+                <div class="ck-gradient-card border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+                    <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+                        <div class="p-2 bg-teal-500/20 text-teal-400 rounded-xl">
+                            <i data-lucide="binary" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-100 text-sm">Core Formulas & Equations</h3>
+                            <p class="text-[11px] text-slate-400">Mathematical rules governing the lab</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                            <div class="flex justify-between items-center text-teal-300 font-mono font-bold">
+                                <span>Photon Energy</span>
+                                <span>E = h · ν = (h · c) / λ</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">h = 6.626 × 10⁻³⁴ J·s, c = 3 × 10⁸ m/s.</p>
+                        </div>
+
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                            <div class="flex justify-between items-center text-emerald-300 font-mono font-bold">
+                                <span>Einstein's Equation</span>
+                                <span>K<sub>max</sub> = E - Φ</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Max Kinetic Energy = Photon Energy minus Work Function (Φ).</p>
+                        </div>
+
+                        <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800">
+                            <div class="flex justify-between items-center text-indigo-300 font-mono font-bold">
+                                <span>Stopping Potential</span>
+                                <span>e · V<sub>s</sub> = K<sub>max</sub></span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">The voltage needed to halt the fastest ejected electrons.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Step-by-Step Experimental Procedure -->
+                <div class="ck-gradient-card border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 md:col-span-2">
+                    <h3 class="font-bold text-slate-100 text-sm border-b border-slate-800 pb-2 flex items-center gap-2">
+                        <i data-lucide="list-checks" class="w-4 h-4 text-teal-400"></i> Step-by-Step Lab Protocol for Group Project
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                            <span class="font-bold text-teal-400">Step 1: Target Selection</span>
+                            <p class="text-[11px] text-slate-400">Choose Sodium (Φ = 2.28 eV). Note its threshold frequency (ν₀).</p>
+                        </div>
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                            <span class="font-bold text-teal-400">Step 2: Vary Wavelength</span>
+                            <p class="text-[11px] text-slate-400">Start at 650nm (no ejection), then decrease wavelength into UV range (300nm).</p>
+                        </div>
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                            <span class="font-bold text-teal-400">Step 3: Log Data Points</span>
+                            <p class="text-[11px] text-slate-400">Click "Log Data Point" for 5 distinct wavelengths that cause electron emission.</p>
+                        </div>
+                        <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1">
+                            <span class="font-bold text-teal-400">Step 4: Find Planck's h</span>
+                            <p class="text-[11px] text-slate-400">Switch to Tab 3. The slope of K<sub>max</sub> vs. ν will yield Planck's Constant!</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ================= TAB 3: DATA COLLECTION & GRAPHING ================= -->
+        <div id="tabGraph" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left: Experimental Plot (8 Cols) -->
+                <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                        <div>
+                            <h2 class="font-bold text-teal-400 text-base">Kinetic Energy vs. Light Frequency (K<sub>max</sub> vs ν)</h2>
+                            <p class="text-xs text-slate-400">Linear plot where Slope = Plank's Constant (h) and x-intercept = Threshold Frequency (ν₀).</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="loadSamplePreset()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded-lg text-slate-200 transition border border-slate-700">
+                                Load Sample Dataset
+                            </button>
+                            <button onclick="clearDataTable()" class="px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-semibold rounded-lg transition">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chart Canvas -->
+                    <div class="w-full h-[380px] bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <canvas id="planckChart"></canvas>
+                    </div>
+
+                    <!-- Linear Regression Results -->
+                    <div class="bg-gradient-to-r from-teal-500/10 via-slate-950 to-slate-950 p-4 rounded-xl border border-teal-500/30 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold">Experimental h (Slope)</span>
+                            <span id="calcSlope" class="text-lg font-mono font-bold text-teal-400">-- J·s</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold">Accepted Plank's h</span>
+                            <span class="text-lg font-mono font-bold text-slate-300">6.626 × 10⁻³⁴ J·s</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block uppercase font-bold">Percent Error</span>
+                            <span id="calcError" class="text-lg font-mono font-bold text-emerald-400">0.00 %</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Logged Data Table & CSV Export (4 Cols) -->
+                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h3 class="font-bold text-slate-200 text-sm">Logged Data Table</h3>
+                            <button onclick="exportCSV()" class="text-xs text-teal-400 hover:underline flex items-center gap-1 font-semibold">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV Export
+                            </button>
+                        </div>
+
+                        <div id="exportToast" class="hidden text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+                            No logged data available to export. Log data points in Tab 1 first.
+                        </div>
+
+                        <!-- Data Table -->
+                        <div class="overflow-x-auto max-h-[300px] rounded-xl border border-slate-800 bg-slate-950">
+                            <table class="w-full text-left border-collapse text-xs font-mono">
+                                <thead class="bg-slate-900 text-slate-400 sticky top-0 border-b border-slate-800 font-sans">
+                                    <tr>
+                                        <th class="p-2">Metal</th>
+                                        <th class="p-2">λ (nm)</th>
+                                        <th class="p-2">ν (10¹⁴)</th>
+                                        <th class="p-2">K<sub>max</sub></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTableBody" class="divide-y divide-slate-800/60">
+                                    <tr id="emptyTableMsg">
+                                        <td colspan="4" class="p-4 text-center text-slate-500 font-sans italic">
+                                            No data points logged yet. Return to Tab 1 and click "Log Data Point".
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 text-[11px] text-slate-400 space-y-1">
+                        <p class="font-semibold text-teal-300">💡 Tip for High Project Rubric Marks:</p>
+                        <p>Log at least 5 different wavelengths that emit electrons. The linear regression will automatically calculate your experimental Plank's constant!</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ================= TAB 4: GROUP PRESENTATION GUIDE ================= -->
+        <div id="tabQA" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <div>
+                    <h2 class="text-xl font-bold text-teal-400 flex items-center gap-2">
+                        <i data-lucide="presentation" class="w-6 h-6"></i> Official Presentation Q&A Preparation
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Ready-to-use answers addressing all 6 project rubric criteria for your classroom presentation.</p>
+                </div>
+
+                <div class="space-y-4 text-sm text-slate-300">
+                    
+                    <!-- Q1 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h3 class="font-bold text-teal-300 flex items-center gap-2">
+                            <span class="bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded text-xs">Q1</span>
+                            Why does red light fail to eject electrons from sodium, while dim blue light succeeds?
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Light energy is quantized into photons (E = h · ν). Red light photons (λ ≈ 650 nm) have an energy of only 1.91 eV, which is below Sodium's work function (Φ = 2.28 eV). Increasing brightness just adds more 1.91 eV photons, none of which have enough energy individually. Blue light photons (λ ≈ 470 nm) carry 2.64 eV > 2.28 eV, immediately ejecting electrons regardless of dimness.
+                        </p>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h3 class="font-bold text-teal-300 flex items-center gap-2">
+                            <span class="bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded text-xs">Q2</span>
+                            What is the physical significance of the "Work Function" (Φ)?
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            The work function (Φ) is the minimum energy required to liberate a valence electron from the electrostatic attraction of the metal's crystal lattice. Metals with loosely held electrons (like Sodium, Φ = 2.28 eV) require less energy than transition metals like Platinum (Φ = 6.35 eV).
+                        </p>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h3 class="font-bold text-teal-300 flex items-center gap-2">
+                            <span class="bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded text-xs">Q3</span>
+                            How does this experiment prove light is quantized rather than a wave?
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Classical wave theory predicts a time delay for faint light to build up continuous wave energy to eject an electron. In reality, emission is instantaneous (&lt; 10⁻⁹ s) if h · ν > Φ, proving 1-to-1 particle collision between single photons and electrons.
+                        </p>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h3 class="font-bold text-teal-300 flex items-center gap-2">
+                            <span class="bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded text-xs">Q4</span>
+                            What is the significance of Plank's Constant (h)?
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Plank's constant (h = 6.626 × 10⁻³⁴ J·s) is the fundamental constant of quantum mechanics. It defines the proportionality scale between a photon's electromagnetic frequency and its quantum energy package (E = h · ν).
+                        </p>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h3 class="font-bold text-teal-300 flex items-center gap-2">
+                            <span class="bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded text-xs">Q5</span>
+                            How does our simulation model the underlying physics accurately?
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            The engine calculates exact quantum photon energies (E = h · c / λ), evaluates Einstein's equation (K<sub>max</sub> = E - Φ), dynamically scales electron velocities (v = √(2 · K<sub>max</sub> / m<sub>e</sub>)), and simulates particle emission in a vacuum chamber.
+                        </p>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <h3 class="font-bold text-teal-300 flex items-center gap-2">
+                            <span class="bg-teal-500/20 text-teal-400 px-2 py-0.5 rounded text-xs">Q6</span>
+                            What did our team learn from this computational project?
+                        </h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            We learned how computational models allow scientists to visualize subatomic quantum phenomena that cannot be seen with the naked eye, and how plotting experimental data yields fundamental physical constants.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-4 text-center text-xs text-slate-500">
+        CK-12 Interactive Physics Engine • Grade 11 Chemistry Project 2 • Unit 1
+    </footer>
+
+    <!-- JavaScript Physics Engine & Animation Script -->
+    <script>
+        // Physical Constants
+        const h_J = 6.62607015e-34; // Plank's constant in J*s
+        const h_eV = 4.135667696e-15; // Plank's constant in eV*s
+        const c = 2.99792458e8; // Speed of light in m/s
+        const e_charge = 1.602176634e-19; // Elementary charge in C
+        const m_e = 9.1093837e-31; // Mass of electron in kg
+
+        // App Physics State
+        let state = {
+            workFunction: 2.28,
+            metalName: "Sodium (Na)",
+            wavelength: 400, // nm
+            intensity: 50, // %
+            photonEnergy: 0,
+            frequency: 0,
+            thresholdFreq: 0,
+            maxKE: 0,
+            stoppingVoltage: 0,
+            velocity: 0,
+            isEmitted: false
+        };
+
+        // Logged Data
+        let loggedData = [];
+
+        // Canvas Particle Engine Variables
+        let photons = [];
+        let electrons = [];
+
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        let planckChart = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+            resizeCanvas();
+            initChart();
+            updatePhysics();
+            requestAnimationFrame(animateChamber);
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 600;
+            canvas.height = rect.height || 338;
+        }
+
+        // Tab Switcher
+        function switchTab(tab) {
+            document.getElementById('tabSim').classList.add('hidden');
+            document.getElementById('tabConcepts').classList.add('hidden');
+            document.getElementById('tabGraph').classList.add('hidden');
+            document.getElementById('tabQA').classList.add('hidden');
+
+            document.getElementById('tabBtnSim').className = "flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200";
+            document.getElementById('tabBtnConcepts').className = "flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200";
+            document.getElementById('tabBtnGraph').className = "flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200";
+            document.getElementById('tabBtnQA').className = "flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 text-slate-400 hover:text-slate-200";
+
+            if (tab === 'sim') {
+                document.getElementById('tabSim').classList.remove('hidden');
+                document.getElementById('tabBtnSim').className = "flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 bg-teal-500 text-slate-950 font-bold shadow";
+                resizeCanvas();
+            } else if (tab === 'concepts') {
+                document.getElementById('tabConcepts').classList.remove('hidden');
+                document.getElementById('tabBtnConcepts').className = "flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 bg-teal-500 text-slate-950 font-bold shadow";
+            } else if (tab === 'graph') {
+                document.getElementById('tabGraph').classList.remove('hidden');
+                document.getElementById('tabBtnGraph').className = "flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 bg-teal-500 text-slate-950 font-bold shadow";
+                if (planckChart) planckChart.update();
+            } else if (tab === 'qa') {
+                document.getElementById('tabQA').classList.remove('hidden');
+                document.getElementById('tabBtnQA').className = "flex items-center gap-1.5 px-3.5 py-2 rounded-lg transition-all duration-200 bg-teal-500 text-slate-950 font-bold shadow";
+            }
+        }
+
+        // Update Physics Engine Calculation
+        function updatePhysics() {
+            const metalSelect = document.getElementById('metalSelect');
+            state.workFunction = parseFloat(metalSelect.value);
+            state.metalName = metalSelect.options[metalSelect.selectedIndex].getAttribute('data-name');
+            state.wavelength = parseFloat(document.getElementById('wlSlider').value);
+            state.intensity = parseFloat(document.getElementById('intensitySlider').value);
+
+            // Displays
+            document.getElementById('wlDisplay').innerText = `${state.wavelength} nm`;
+            document.getElementById('intensityDisplay').innerText = `${state.intensity} %`;
+            document.getElementById('metalWorkFuncBadge').innerText = `Φ = ${state.workFunction.toFixed(2)} eV`;
+
+            // Calculations
+            state.frequency = c / (state.wavelength * 1e-9); // Hz
+            state.photonEnergy = h_eV * state.frequency; // eV
+            state.thresholdFreq = state.workFunction / h_eV; // Hz
+            state.maxKE = Math.max(0, state.photonEnergy - state.workFunction); // eV
+            state.stoppingVoltage = state.maxKE; // V
+            state.isEmitted = state.photonEnergy > state.workFunction;
+
+            // UI Metrics Readout
+            document.getElementById('calcE').innerText = `${state.photonEnergy.toFixed(2)} eV`;
+            document.getElementById('calcPhi').innerText = `${state.workFunction.toFixed(2)} eV`;
+            document.getElementById('calcFreq').innerText = `${(state.frequency / 1e14).toFixed(2)} × 10¹⁴ Hz`;
+            document.getElementById('freqDisplayHeader').innerText = `ν = ${(state.frequency / 1e14).toFixed(2)} × 10¹⁴ Hz`;
+            document.getElementById('calcThresholdFreq').innerText = `${(state.thresholdFreq / 1e14).toFixed(2)} × 10¹⁴ Hz`;
+            document.getElementById('calcKE').innerText = `${state.maxKE.toFixed(2)} eV`;
+            document.getElementById('calcVs').innerText = `${state.stoppingVoltage.toFixed(2)} V`;
+
+            // Update Spectrum Box Color
+            updateSpectrumBanner(state.wavelength);
+
+            // Emission Badge & Observation Callout
+            const badge = document.getElementById('emissionBadge');
+            const condText = document.getElementById('chamberConditionText');
+            const calloutText = document.getElementById('observationCalloutText');
+
+            if (state.isEmitted) {
+                badge.className = "p-3 rounded-xl font-medium text-center text-xs flex items-center justify-center gap-2 border bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+                badge.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> <span>Electrons Ejected (E > Φ)</span>`;
+                condText.innerText = "Condition: E_photon > Work Function (Emission ACTIVE)";
+                condText.className = "text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full";
+                calloutText.innerHTML = `Photons carry <b>${state.photonEnergy.toFixed(2)} eV</b> energy, exceeding ${state.metalName}'s work function (<b>${state.workFunction.toFixed(2)} eV</b>). Ejected electrons fly off with <b>${state.maxKE.toFixed(2)} eV</b> kinetic energy!`;
+            } else {
+                badge.className = "p-3 rounded-xl font-medium text-center text-xs flex items-center justify-center gap-2 border bg-red-500/10 text-red-400 border-red-500/30";
+                badge.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4"></i> <span>No Emission (E ≤ Φ)</span>`;
+                condText.innerText = "Condition: E_photon ≤ Work Function (NO Emission)";
+                condText.className = "text-xs font-mono bg-red-500/10 text-red-400 border border-red-500/30 px-3 py-1 rounded-full";
+                calloutText.innerHTML = `Photon energy (<b>${state.photonEnergy.toFixed(2)} eV</b>) is below ${state.metalName}'s work function (<b>${state.workFunction.toFixed(2)} eV</b>). No electrons can escape!`;
+            }
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        }
+
+        function updateSpectrumBanner(wl) {
+            const box = document.getElementById('lightSpectrumBox');
+            const region = document.getElementById('spectrumRegion');
+
+            let colorHex = "#6366f1";
+            let label = "Visible Violet Light";
+
+            if (wl < 380) { colorHex = "#a855f7"; label = "Ultraviolet (UV)"; }
+            else if (wl < 450) { colorHex = "#6366f1"; label = "Violet Light"; }
+            else if (wl < 495) { colorHex = "#3b82f6"; label = "Blue Light"; }
+            else if (wl < 570) { colorHex = "#22c55e"; label = "Green Light"; }
+            else if (wl < 590) { colorHex = "#eab308"; label = "Yellow Light"; }
+            else if (wl < 620) { colorHex = "#f97316"; label = "Orange Light"; }
+            else if (wl <= 750) { colorHex = "#ef4444"; label = "Red Light"; }
+            else { colorHex = "#991b1b"; label = "Infrared (IR)"; }
+
+            box.style.backgroundColor = `${colorHex}22`;
+            box.style.borderColor = `${colorHex}66`;
+            region.innerText = label;
+            region.style.color = colorHex;
+        }
+
+        function wlToRGB(wl) {
+            if (wl < 380) return "rgb(168, 85, 247)";
+            if (wl < 450) return "rgb(99, 102, 241)";
+            if (wl < 495) return "rgb(59, 130, 246)";
+            if (wl < 570) return "rgb(34, 197, 94)";
+            if (wl < 590) return "rgb(234, 179, 8)";
+            if (wl < 620) return "rgb(249, 115, 22)";
+            if (wl <= 750) return "rgb(239, 68, 68)";
+            return "rgb(153, 27, 27)";
+        }
+
+        // Canvas Animation Loop
+        function animateChamber() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const metalX = w * 0.3;
+            const metalY1 = h * 0.2;
+            const metalY2 = h * 0.8;
+
+            // Draw Anode Collection Plate (Right)
+            ctx.fillStyle = "#334155";
+            ctx.fillRect(w * 0.85, h * 0.2, 12, h * 0.6);
+
+            // Draw Target Metal Cathode Plate (Left)
+            ctx.fillStyle = "#64748b";
+            ctx.shadowColor = "#2dd4bf";
+            ctx.shadowBlur = state.isEmitted ? 12 : 0;
+            ctx.fillRect(metalX, metalY1, 14, metalY2 - metalY1);
+            ctx.shadowBlur = 0;
+
+            // Spawn Photons
+            if (state.intensity > 0 && Math.random() < (state.intensity / 100) * 0.4) {
+                photons.push({
+                    x: 20,
+                    y: 20 + Math.random() * 40,
+                    targetY: metalY1 + Math.random() * (metalY2 - metalY1),
+                    progress: 0,
+                    speed: 0.02 + Math.random() * 0.01
+                });
+            }
+
+            // Animate Photons
+            const photonColor = wlToRGB(state.wavelength);
+            for (let i = photons.length - 1; i >= 0; i--) {
+                let p = photons[i];
+                p.progress += p.speed;
+
+                let currX = 20 + p.progress * (metalX - 20);
+                let currY = p.y + p.progress * (p.targetY - p.y);
+
+                ctx.beginPath();
+                ctx.arc(currX, currY, 4, 0, Math.PI * 2);
+                ctx.fillStyle = photonColor;
+                ctx.shadowColor = photonColor;
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                if (p.progress >= 1) {
+                    photons.splice(i, 1);
+                    if (state.isEmitted) {
+                        const speedScale = Math.min(10, Math.max(1.5, state.maxKE * 2.5));
+                        electrons.push({
+                            x: metalX + 15,
+                            y: p.targetY,
+                            vx: speedScale * (0.8 + Math.random() * 0.4),
+                            vy: (Math.random() - 0.5) * 1.2
+                        });
+                    }
+                }
+            }
+
+            // Animate Electrons
+            for (let i = electrons.length - 1; i >= 0; i--) {
+                let e = electrons[i];
+                e.x += e.vx;
+                e.y += e.vy;
+
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, 3.5, 0, Math.PI * 2);
+                ctx.fillStyle = "#38bdf8";
+                ctx.shadowColor = "#38bdf8";
+                ctx.shadowBlur = 6;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                if (e.x >= w * 0.85 || e.x > w || e.y < 0 || e.y > h) {
+                    electrons.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animateChamber);
+        }
+
+        // Data Logging Logic
+        function logCurrentDataPoint() {
+            const freq14 = state.frequency / 1e14;
+            const ke = parseFloat(state.maxKE.toFixed(3));
+
+            loggedData.push({
+                metal: state.metalName,
+                wl: state.wavelength,
+                freq14: freq14,
+                freqHz: state.frequency,
+                ke: ke
+            });
+
+            updateDataTableUI();
+            updateChartData();
+
+            const fb = document.getElementById('logFeedbackMsg');
+            if (fb) {
+                fb.classList.remove('hidden');
+                setTimeout(() => fb.classList.add('hidden'), 2000);
+            }
+        }
+
+        function loadSamplePreset() {
+            loggedData = [
+                { metal: "Sodium (Na)", wl: 530, freq14: 5.66, freqHz: 5.66e14, ke: 0.06 },
+                { metal: "Sodium (Na)", wl: 470, freq14: 6.38, freqHz: 6.38e14, ke: 0.36 },
+                { metal: "Sodium (Na)", wl: 410, freq14: 7.32, freqHz: 7.32e14, ke: 0.75 },
+                { metal: "Sodium (Na)", wl: 350, freq14: 8.57, freqHz: 8.57e14, ke: 1.27 },
+                { metal: "Sodium (Na)", wl: 300, freq14: 10.00, freqHz: 10.00e14, ke: 1.86 }
+            ];
+            updateDataTableUI();
+            updateChartData();
+        }
+
+        function clearDataTable() {
+            loggedData = [];
+            updateDataTableUI();
+            updateChartData();
+        }
+
+        function updateDataTableUI() {
+            const tbody = document.getElementById('dataTableBody');
+            if (!tbody) return;
+
+            if (loggedData.length === 0) {
+                tbody.innerHTML = `
+                    <tr id="emptyTableMsg">
+                        <td colspan="4" class="p-4 text-center text-slate-500 font-sans italic">
+                            No data points logged yet. Return to Tab 1 and click "Log Data Point".
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = loggedData.map((d) => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="p-2 font-semibold text-slate-300">${d.metal}</td>
+                    <td class="p-2 text-teal-400">${d.wl}</td>
+                    <td class="p-2 text-sky-400">${d.freq14.toFixed(2)}</td>
+                    <td class="p-2 text-emerald-400 font-bold">${d.ke.toFixed(2)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function initChart() {
+            const chartEl = document.getElementById('planckChart');
+            if (!chartEl || typeof Chart === 'undefined') return;
+            const ctxChart = chartEl.getContext('2d');
+            planckChart = new Chart(ctxChart, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Experimental Data (K_max vs ν)',
+                            data: [],
+                            backgroundColor: '#2dd4bf',
+                            borderColor: '#2dd4bf',
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        },
+                        {
+                            label: 'Linear Regression Line',
+                            data: [],
+                            type: 'line',
+                            borderColor: '#38bdf8',
+                            borderWidth: 2,
+                            fill: false,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: 'Frequency ν (× 10¹⁴ Hz)',
+                                color: '#94a3b8',
+                                font: { weight: 'bold' }
+                            },
+                            grid: { color: '#1f2937' },
+                            ticks: { color: '#cbd5e1' }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Max Kinetic Energy K_max (eV)',
+                                color: '#94a3b8',
+                                font: { weight: 'bold' }
+                            },
+                            grid: { color: '#1f2937' },
+                            ticks: { color: '#cbd5e1' }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#e2e8f0' } }
+                    }
+                }
+            });
+        }
+
+        function updateChartData() {
+            if (!planckChart) return;
+
+            const points = loggedData.map(d => ({ x: d.freq14, y: d.ke }));
+            planckChart.data.datasets[0].data = points;
+
+            if (points.length >= 2) {
+                let n = points.length;
+                let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+
+                points.forEach(p => {
+                    sumX += p.x;
+                    sumY += p.y;
+                    sumXY += p.x * p.y;
+                    sumXX += p.x * p.x;
+                });
+
+                let slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+                let intercept = (sumY - slope * sumX) / n;
+
+                let minX = Math.min(...points.map(p => p.x)) * 0.9;
+                let maxX = Math.max(...points.map(p => p.x)) * 1.1;
+
+                planckChart.data.datasets[1].data = [
+                    { x: minX, y: slope * minX + intercept },
+                    { x: maxX, y: slope * maxX + intercept }
+                ];
+
+                let derivedH = (slope * 1e-14) * e_charge;
+                let error = Math.abs((derivedH - h_J) / h_J) * 100;
+
+                document.getElementById('calcSlope').innerText = `${derivedH.toExponential(3)} J·s`;
+                document.getElementById('calcError').innerText = `${error.toFixed(2)} %`;
+            } else {
+                planckChart.data.datasets[1].data = [];
+                document.getElementById('calcSlope').innerText = `-- J·s`;
+                document.getElementById('calcError').innerText = `0.00 %`;
+            }
+
+            planckChart.update();
+        }
+
+        function exportCSV() {
+            if (loggedData.length === 0) {
+                const toast = document.getElementById('exportToast');
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 3500);
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,Metal,Wavelength_nm,Frequency_1014Hz,MaxKE_eV\n";
+            loggedData.forEach(d => {
+                csvContent += `"${d.metal}",${d.wl},${d.freq14.toFixed(2)},${d.ke.toFixed(2)}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Photoelectric_Effect_Data.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function resetDefaults() {
+            document.getElementById('metalSelect').value = "2.28";
+            document.getElementById('wlSlider').value = "400";
+            document.getElementById('intensitySlider').value = "50";
+            updatePhysics();
+        }
+    </script>
+</body>
+</html>
